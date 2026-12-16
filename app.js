@@ -31,16 +31,6 @@ const keys = [
   "sun",
   "wind",
 ];
-const icons = [
-  "calendar",
-  "partly",
-  "temp",
-  "temp",
-  "drop",
-  "snow",
-  "sun",
-  "wind",
-];
 const today = new Date(),
   yesterday = new Date(today);
 yesterday.setDate(yesterday.getDate() - 1);
@@ -183,64 +173,48 @@ function cards() {
     [
       "Record high",
       "temp",
-      "#fff5ec",
-      "#c77243",
       withUnit(high?.high, "high"),
       year(high),
     ],
     [
       "Record low",
       "snow",
-      "#eef5ff",
-      "#6388be",
       withUnit(low?.low, "low"),
       year(low),
     ],
     [
       "Average high / low",
       "temp",
-      "#f0f6ee",
-      "#79936a",
       fmt(avg("high"), "high") + "° / " + fmt(avg("low"), "low") + "°",
       "Historical average",
     ],
     [
       "Wettest day",
       "drop",
-      "#edf8f7",
-      "#518e91",
       withUnit(wet?.precip, "precip"),
       year(wet),
     ],
     [
       "Snowiest day",
       "snow",
-      "#eff5fa",
-      "#7496b0",
       withUnit(snow?.snow, "snow"),
       year(snow),
     ],
     [
       "Average sunshine",
       "sun",
-      "#fff8e7",
-      "#c69639",
       withUnit(avg("sun"), "sun"),
       "Per calendar day",
     ],
     [
       "Strongest wind",
       "wind",
-      "#f5f1fb",
-      "#9581aa",
       withUnit(wind?.wind, "wind"),
       year(wind),
     ],
     [
       "Most common condition",
       rows.find((r) => r.condition === common?.[0])?.symbol || "cloud",
-      "#f0f4f6",
-      "#7b95a3",
       common?.[0] || missing,
       common ? "Observed in " + common[1] + " years" : "No observations",
     ],
@@ -259,7 +233,7 @@ function cards() {
     if (!record) continue;
     const n = rows.filter((r) => valid(r[key])).length;
     if (incomplete) entries[index][0] = partialTitle;
-    entries[index][5] =
+    entries[index][3] =
       record.year +
       " · " +
       n +
@@ -267,18 +241,12 @@ function cards() {
   }
   $("cards").innerHTML = entries
     .map(
-      ([title, symbol, bg, ink, value, desc], i) =>
-        '<article class="metric" style="--bg:' +
-        bg +
-        ";--ink:" +
-        ink +
-        '"><div class="mlabel"><span class="mi">' +
+      ([title, symbol, value, desc], i) =>
+        '<article class="metric"><div class="mlabel">' +
         icon(symbol) +
-        "</span>" +
+        "<span>" +
         title +
-        '</div><div class="value ' +
-        (i === 7 ? "words" : "") +
-        '">' +
+        '</span></div><div class="value">' +
         (!daily && loading ? '<span class="skeleton"></span>' : value) +
         "</div><small>" +
         (!daily && loading ? "Loading records…" : desc) +
@@ -355,7 +323,6 @@ function table() {
         '"><button data-sort="' +
         k +
         '">' +
-        icon(icons[i]) +
         labels[i] +
         (sortKey === k ? (ascending ? " ↑" : " ↓") : "") +
         "</button></th>",
@@ -363,10 +330,10 @@ function table() {
     .join("");
   const sorted = ordered(),
     colors = {
-      high: "#e6a18a",
-      low: "#91afdb",
-      precip: "#88b9bd",
-      sun: "#e7c376",
+      high: "var(--high)",
+      low: "var(--low)",
+      precip: "var(--precip)",
+      sun: "var(--sun)",
     };
   const scale = Object.fromEntries(
     Object.keys(colors).map((k) => [
@@ -448,6 +415,10 @@ function table() {
     requestAnimationFrame(() => revealYear(chosen.year));
   }
 }
+const themeColor = (name) =>
+  getComputedStyle(document.documentElement)
+    .getPropertyValue("--" + name)
+    .trim();
 function draw() {
   document
     .querySelectorAll("[data-mode]")
@@ -457,16 +428,16 @@ function draw() {
     k = temp ? "high" : wet ? "precip" : "sun";
   const items = temp
     ? [
-        ["High temperature", "high", "#de896b"],
-        ["Low temperature", "low", "#799dc7"],
-        ["10-year avg. high", "avg", "#566579"],
+        ["High temperature", "high", themeColor("high")],
+        ["Low temperature", "low", themeColor("low")],
+        ["10-year avg. high", "avg", themeColor("avg")],
       ]
     : wet
       ? [
-          ["Precipitation", "precip", "#569b9f"],
-          ["Snowfall", "snow", "#93b3d0"],
+          ["Precipitation", "precip", themeColor("precip")],
+          ["Snowfall", "snow", themeColor("snow")],
         ]
-      : [["Sunshine hours", "sun", "#d9a941"]];
+      : [["Sunshine hours", "sun", themeColor("sun")]];
   $("legend").innerHTML = items
     .map(
       ([name, key, c]) =>
@@ -514,7 +485,7 @@ function draw() {
     pointRadius: 0,
     pointHoverRadius: 3,
   }));
-  const font = { family: "Inter, system-ui, sans-serif", size: 10 };
+  const font = { family: "system-ui, sans-serif", size: 12 };
   chart = new Chart($("chart"), {
     type: temp ? "line" : "bar",
     data: { labels: rows.map((r) => r.year), datasets },
@@ -526,7 +497,15 @@ function draw() {
       plugins: {
         legend: { display: false },
         tooltip: {
+          backgroundColor: themeColor("text"),
+          titleColor: themeColor("page"),
+          bodyColor: themeColor("page"),
+          cornerRadius: 4,
           callbacks: {
+            labelColor: (c) => ({
+              borderColor: c.dataset.borderColor,
+              backgroundColor: c.dataset.borderColor,
+            }),
             label: (c) =>
               c.dataset.label +
               "  " +
@@ -541,21 +520,21 @@ function draw() {
           grid: { display: false },
           ticks: {
             autoSkip: true,
-            maxTicksLimit: 11,
+            maxTicksLimit: innerWidth < 640 ? 5 : 11,
             maxRotation: 0,
-            color: "#788390",
+            color: themeColor("muted"),
             font,
           },
           border: { display: false },
         },
         y: {
           beginAtZero: !temp,
-          grid: { color: "#e9edf1" },
+          grid: { color: themeColor("line") },
           border: { display: false, dash: [3, 4] },
           ticks: {
             count: 5,
             padding: 8,
-            color: "#788390",
+            color: themeColor("muted"),
             font,
             callback: (v) =>
               Number(v.toFixed(1)) + (temp ? "°" : " " + unit(k)),
@@ -692,9 +671,9 @@ function render() {
     ? "New York, United States"
     : region.join(", ");
   document.title = $("headline").textContent + " · Weather Atlas";
-  $("range").innerHTML =
-    icon("layers") +
-    (rows.length ? rows[0].year + " – " + rows.at(-1).year : "Archive");
+  $("range").textContent = rows.length
+    ? rows[0].year + " – " + rows.at(-1).year
+    : "Archive";
   $("coords").textContent =
     Math.abs(place.lat).toFixed(2) +
     "° " +
@@ -1614,6 +1593,35 @@ $("export").onclick = () => {
 document
   .querySelectorAll("[data-i]")
   .forEach((el) => (el.innerHTML = icon(el.dataset.i)));
+function showTheme() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  $("theme").innerHTML = icon(dark ? "sun" : "moon");
+  $("theme").setAttribute(
+    "aria-label",
+    "Change to " + (dark ? "light" : "dark") + " mode",
+  );
+  document.querySelector('meta[name="theme-color"]').content =
+    themeColor("page");
+}
+$("theme").onclick = () => {
+  const root = document.documentElement;
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  try {
+    localStorage.setItem("weather-atlas/theme", root.dataset.theme);
+  } catch {}
+  showTheme();
+  draw();
+};
+showTheme();
+// Follow the device until the visitor chooses a theme.
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+  try {
+    if (localStorage.getItem("weather-atlas/theme")) return;
+  } catch {}
+  document.documentElement.dataset.theme = e.matches ? "dark" : "light";
+  showTheme();
+  draw();
+});
 if (!restoreSharedView()) {
   resetDate();
   locate();

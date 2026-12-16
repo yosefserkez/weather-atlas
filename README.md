@@ -8,10 +8,11 @@ Explore the weather on the same calendar day across decades. Pick a place and da
 
 ## Explore the dashboard
 
-- Start with today’s date in New York City, search for a city or ZIP code, or allow the browser to use your location. The header shows current conditions independently of the historical date.
+- Start with today’s date in New York City, search for a city or ZIP code, or allow the browser to use your location. The top of the page shows current conditions independently of the historical date.
 - Pick a month and day or step through dates with the arrows. February 29 compares leap years only.
 - Click a record card to jump to that year in the sortable history table. Switch between temperature, precipitation and snowfall, and sunshine charts.
 - Choose °F or °C to change temperature, precipitation, and wind units together. Export the table as CSV, or share a link to the location, date, units, chart, and selected year. Shared links include the location coordinates.
+- Use the sun or moon button to change between light and dark mode. The first visit follows your device.
 
 ## Run locally
 
