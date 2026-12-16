@@ -42,3 +42,7 @@ GitHub Pages also publishes `main` at [yosefserkez.github.io/weather-atlas](http
 Keep all asset and data paths relative. The site must work at any base path.
 
 The shared-link preview is a static image at [assets/weather-atlas-social.jpg](assets/weather-atlas-social.jpg). The Open Graph tags in [index.html](index.html) refer to it.
+
+## License
+
+The code is open source under the [MIT License](LICENSE). Photos, weather data and the bundled Chart.js library keep their own licenses.
